@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>БНСУ-ын Визний Зөвлөх (D-2/D-4)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap');
+        
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #f5f5f4; /* stone-100 */
+        }
+
+        /* CRITICAL: Chart Container Styling per requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .section-card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            transition: transform 0.2s;
+        }
+
+        .section-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .interactive-slider {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #d6d3d1;
+            outline: none;
+            opacity: 0.7;
+            transition: opacity .2s;
+        }
+
+        .interactive-slider:hover {
+            opacity: 1;
+        }
+
+        .interactive-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #ea580c; /* orange-600 */
+            cursor: pointer;
+        }
+
+        .checklist-item {
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .checklist-item.active {
+            background-color: #fff7ed; /* orange-50 */
+            border-left: 4px solid #ea580c;
+        }
+    </style>
+    <!-- Chosen Palette: Warm Stone & Orange (Trust + Energy) -->
+    <!-- Application Structure Plan: A dashboard-style SPA guiding the user from cost estimation to financial validation, then detailed documentation logic. Designed to reduce anxiety by visualizing thresholds. -->
+    <!-- Visualization & Content Choices: Used Chart.js for interactive financial modeling (Bar) and cost breakdown (Doughnut). Text is grouped into interactive accordions to prevent information overload. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+</head>
+<body class="text-stone-800">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="font-bold text-xl text-orange-600">🇰🇷 VisaGuide<span class="text-stone-500 text-sm font-normal">.mn</span></div>
+                <div class="hidden md:flex space-x-6 text-sm font-medium text-stone-600">
+                    <a href="#costs" class="hover:text-orange-600 transition">Зардал</a>
+                    <a href="#calculator" class="hover:text-orange-600 transition">Санхүүгийн Тооцоолуур</a>
+                    <a href="#documents" class="hover:text-orange-600 transition">Бичиг баримт</a>
+                    <a href="#tips" class="hover:text-orange-600 transition">Зөвлөгөө</a>
+                </div>
+                <button onclick="document.getElementById('calculator').scrollIntoView({behavior: 'smooth'})" class="bg-orange-600 text-white px-4 py-2 rounded-full text-sm font-bold hover:bg-orange-700 transition shadow-lg">
+                    Шалгах
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="bg-stone-800 text-white py-12 md:py-20">
+        <div class="max-w-4xl mx-auto px-4 text-center">
+            <h1 class="text-3xl md:text-5xl font-bold mb-4">БНСУ-д Суралцах Визний Материал Бүрдүүлэлт</h1>
+            <p class="text-stone-300 text-lg md:text-xl mb-8">Элчин сайдын яамны шаардлага, нууц зөвлөгөө, санхүүгийн тооцооллыг нэг дороос.</p>
+            <div class="flex flex-wrap justify-center gap-4 text-sm font-medium">
+                <span class="bg-stone-700 px-3 py-1 rounded-lg">🎓 D-2 / D-4 Виз</span>
+                <span class="bg-stone-700 px-3 py-1 rounded-lg">💰 Санхүүгийн Баталгаа</span>
+                <span class="bg-stone-700 px-3 py-1 rounded-lg">🏥 Эрүүл мэндийн үзлэг</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 py-8 space-y-8">
+
+        <!-- Intro Text -->
+        <section class="max-w-3xl mx-auto text-center mb-12">
+            <p class="text-stone-600 leading-relaxed">
+                Солонгосын визний материал бүрдүүлэх нь нарийн төвөгтэй үйл явц юм. Доорх интерактив хэсгүүдийг ашиглан өөрийн зардлаа тооцоолж, санхүүгийн боломжоо үнэлж, материалаа алдаагүй бүрдүүлээрэй. Энэхүү мэдээлэл нь сүүлийн үеийн шаардлагад үндэслэсэн болно.
+            </p>
+        </section>
+
+        <!-- SECTION 1: COSTS ANALYSIS -->
+        <section id="costs" class="section-card">
+            <div class="grid md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <h2 class="text-2xl font-bold mb-4 text-stone-800 border-l-4 border-orange-500 pl-3">Виз мэдүүлэх анхан шатны зардал</h2>
+                    <p class="text-stone-600 mb-6">
+                        Сургалтын төлбөрөөс гадна виз мэдүүлэхэд зайлшгүй гарах зардлуудыг тооцоолох хэрэгтэй. Олон оюутнууд эдгээр жижиг зардлуудыг орхигдуулдаг.
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex justify-between border-b border-stone-100 pb-2">
+                            <span>Визний хураамж ($60)</span>
+                            <span class="font-bold">~210,000₮</span>
+                        </li>
+                        <li class="flex justify-between border-b border-stone-100 pb-2">
+                            <span>Апостиль гэрчилгээ (ГХЯ)</span>
+                            <span class="font-bold">84,000₮</span>
+                        </li>
+                        <li class="flex justify-between border-b border-stone-100 pb-2">
+                            <span>Сүрьеэгийн шинжилгээ (ХӨСҮТ)</span>
+                            <span class="font-bold">15,000₮</span>
+                        </li>
+                        <li class="flex justify-between border-b border-stone-100 pb-2">
+                            <span>Орчуулга & Нотариаг (Багцаа)</span>
+                            <span class="font-bold">~150,000₮</span>
+                        </li>
+                        <li class="flex justify-between text-orange-600 font-bold pt-2 text-lg">
+                            <span>Нийт багцаа зардал:</span>
+                            <span>~459,000₮</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-stone-50 rounded-xl p-4 flex flex-col items-center">
+                    <h3 class="text-sm font-bold text-stone-500 mb-2 uppercase tracking-wide">Зардлын Бүтэц</h3>
+                    <div class="chart-container">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: FINANCIAL CALCULATOR (INTERACTIVE) -->
+        <section id="calculator" class="section-card bg-orange-50 border border-orange-100">
+            <div class="text-center mb-8">
+                <h2 class="text-2xl font-bold mb-2 text-stone-800">Санхүүгийн Боломжоо Шалгах</h2>
+                <p class="text-stone-600 max-w-2xl mx-auto">
+                    Батлан даагчийн цалин болон хадгаламжийн хэмжээ нь виз гарахад хамгийн чухал нөлөөтэй. Доорх гулсуурыг хөдөлгөж өөрийн нөхцөл байдлыг шаардлагатай харьцуулаарай.
+                </p>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Controls -->
+                <div class="lg:col-span-1 space-y-6 bg-white p-6 rounded-xl shadow-sm">
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2">
+                            Батлан даагчийн сарын орлого
+                            <span class="float-right text-orange-600" id="incomeDisplay">0₮</span>
+                        </label>
+                        <input type="range" id="incomeInput" min="0" max="6000000" step="100000" value="1500000" class="interactive-slider">
+                        <p class="text-xs text-stone-500 mt-1">Шаардлага: 2,500,000₮-аас дээш</p>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-stone-700 mb-2">
+                            Банкны баталгаа (Вон)
+                            <span class="float-right text-orange-600" id="savingsDisplay">0 ₩</span>
+                        </label>
+                        <input type="range" id="savingsInput" min="0" max="30000000" step="1000000" value="10000000" class="interactive-slider">
+                        <p class="text-xs text-stone-500 mt-1">Шаардлага: 16,000,000₩-аас дээш</p>
+                    </div>
+
+                    <div id="resultBox" class="p-4 rounded-lg bg-red-100 border border-red-200 text-center transition-colors duration-300">
+                        <span class="text-2xl mb-1 block">⚠️</span>
+                        <h4 class="font-bold text-red-800" id="resultTitle">Шаардлага хангахгүй байна</h4>
+                        <p class="text-xs text-red-700 mt-1" id="resultDesc">Орлого эсвэл хадгаламж хүрэлцэхгүй байна.</p>
+                    </div>
+                </div>
+
+                <!-- Visualization -->
+                <div class="lg:col-span-2 bg-white p-4 rounded-xl shadow-sm flex flex-col justify-center">
+                    <div class="chart-container">
+                        <canvas id="financeChart"></canvas>
+                    </div>
+                    <p class="text-center text-xs text-stone-400 mt-4">
+                        *Энэ бол зөвхөн багцаа тооцоолол юм. Бодит шийдвэрийг ЭСЯ гаргана.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: KEY DOCUMENTS & TIPS -->
+        <section id="documents" class="grid md:grid-cols-2 gap-6">
+            
+            <!-- Column 1: Mandatory Docs -->
+            <div class="section-card">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="bg-stone-200 p-2 rounded-full mr-3 text-lg">📄</span>
+                    Үндсэн Материалууд
+                </h2>
+                <div class="space-y-2" id="docList">
+                    <!-- JS generated details -->
+                    <details class="group bg-stone-50 rounded-lg p-3 cursor-pointer">
+                        <summary class="font-medium text-stone-700 list-none flex justify-between items-center">
+                            <span>1. Шинжилгээ (TB Test)</span>
+                            <span class="text-orange-500 group-open:rotate-180 transition">▼</span>
+                        </summary>
+                        <div class="mt-3 text-sm text-stone-600 pl-4 border-l-2 border-stone-300">
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>Зөвхөн ХӨСҮТ-д өгнө. Үнэ: <strong>15,000₮</strong>.</li>
+                                <li>ХӨСҮТ очихоос өмнө вэбсайтаас нь загварыг татаж хэвлэж очно.</li>
+                                <li><strong>Чухал:</strong> Дотуур байранд орох бол хариуг <strong>2 хувь</strong> аваарай (Нэгийг ЭСЯ-д, нэгийг сургуульд).</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="group bg-stone-50 rounded-lg p-3 cursor-pointer">
+                        <summary class="font-medium text-stone-700 list-none flex justify-between items-center">
+                            <span>2. Апостиль (Apostille)</span>
+                            <span class="text-orange-500 group-open:rotate-180 transition">▼</span>
+                        </summary>
+                        <div class="mt-3 text-sm text-stone-600 pl-4 border-l-2 border-stone-300">
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>ГХЯ-аас авна. Үнэ: <strong>84,000₮</strong> (2 хувь).</li>
+                                <li>Дараалал: Сургуулиас дипломын тодорхойлолт авах -> Нотариатаар батлуулах -> Апостиль даруулах.</li>
+                                <li>Боломжтой бол E-Mongolia-с авч болно.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="group bg-stone-50 rounded-lg p-3 cursor-pointer">
+                        <summary class="font-medium text-stone-700 list-none flex justify-between items-center">
+                            <span>3. Санхүү & Батлан даагч</span>
+                            <span class="text-orange-500 group-open:rotate-180 transition">▼</span>
+                        </summary>
+                        <div class="mt-3 text-sm text-stone-600 pl-4 border-l-2 border-stone-300">
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>Эцэг эхийн ажлын газрын тодорхойлолт (Цалин заавал бичсэн байх).</li>
+                                <li>НДШ-ийн сүүлийн 1 жилийн лавлагаа.</li>
+                                <li>Батлан даагч өөр хүн байсан ч эцэг эхийн материал заавал хэрэгтэй.</li>
+                                <li>Дансны баталгаа: <strong>16 сая вон</strong>-оос дээш.</li>
+                            </ul>
+                        </div>
+                    </details>
+
+                    <details class="group bg-stone-50 rounded-lg p-3 cursor-pointer">
+                        <summary class="font-medium text-stone-700 list-none flex justify-between items-center">
+                            <span>4. Товч намтар (CV)</span>
+                            <span class="text-orange-500 group-open:rotate-180 transition">▼</span>
+                        </summary>
+                        <div class="mt-3 text-sm text-stone-600 pl-4 border-l-2 border-stone-300">
+                            <ul class="list-disc pl-4 space-y-1">
+                                <li>ЭСЯ-ны сайт дээр Солонгос загвар байдаг.</li>
+                                <li>Солонгос хэл мэдэхгүй бол тэр загвар дээр <strong>Англиар</strong> бөглөж болно.</li>
+                            </ul>
+                        </div>
+                    </details>
+                </div>
+            </div>
+
+            <!-- Column 2: Case Study -->
+            <div id="tips" class="section-card bg-stone-800 text-white">
+                <h2 class="text-xl font-bold mb-4 flex items-center">
+                    <span class="bg-stone-600 p-2 rounded-full mr-3 text-lg">🎓</span>
+                    Жишээ Профайл (Билгүүн)
+                </h2>
+                <p class="text-stone-300 text-sm mb-4">
+                    Виз амжилттай авсан оюутны бодит жишээ. Таны үзүүлэлтүүд үүнтэй ойролцоо байвал сайн.
+                </p>
+                
+                <div class="bg-stone-700 rounded-lg p-4 mb-4">
+                    <div class="flex justify-between items-center border-b border-stone-600 pb-2 mb-2">
+                        <span class="text-stone-400">Боловсрол</span>
+                        <span class="font-bold">ШУТИС (Бакалавр)</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-stone-600 pb-2 mb-2">
+                        <span class="text-stone-400">Хэлний мэдлэг</span>
+                        <span class="font-bold text-green-400">IELTS 6.0</span>
+                    </div>
+                    <div class="flex justify-between items-center border-b border-stone-600 pb-2 mb-2">
+                        <span class="text-stone-400">Аавын орлого</span>
+                        <span class="font-bold text-green-400">5.4 сая ₮</span>
+                    </div>
+                    <div class="flex justify-between items-center">
+                        <span class="text-stone-400">Ээжийн орлого</span>
+                        <span class="font-bold">1.9 сая ₮</span>
+                    </div>
+                </div>
+
+                <div class="text-xs text-stone-400 italic">
+                    * Төлбөрийн эх үүсвэр тодорхой байх (Жишээ нь: Нийслэлийн тэтгэлэг эсвэл гэр бүлийн бизнесийн орлого) нь виз гарахад том давуу тал болно.
+                </div>
+
+                <div class="mt-6 pt-6 border-t border-stone-600">
+                    <h3 class="font-bold text-orange-400 mb-2">Түгээмэл алдаанууд:</h3>
+                    <ul class="text-sm space-y-2 list-disc pl-4 text-stone-300">
+                        <li>Certificate of Admission эх хувиар ирээгүй байхад визэнд орох.</li>
+                        <li>Visa App Form дээр сургалтын төлбөрөө Admission дээрх тооноос зөрүүтэй бичих.</li>
+                        <li>Эцэг эхийн төрсний лавлагааг Англи/Солонгос хэл дээр аваагүй байх.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <footer class="bg-gradient-to-r from-stone-800 to-stone-700 text-white rounded-2xl p-8 text-center shadow-2xl">
+            <h2 class="text-2xl font-bold mb-4">Танд нэмэлт зөвлөгөө хэрэгтэй юу?</h2>
+            <p class="text-stone-300 mb-6 max-w-xl mx-auto">
+                Санхүүгийн баталгаа гаргах боломжгүй эсвэл материалын нарийн шалгалтыг мэргэжлийн хүнээр хийлгэхийг хүсвэл манай төвтэй холбогдоорой.
+            </p>
+            <button class="bg-white text-stone-900 px-8 py-3 rounded-full font-bold hover:bg-orange-500 hover:text-white transition duration-300 shadow-lg transform hover:-translate-y-1">
+                Зөвлөгөө авах
+            </button>
+        </footer>
+
+    </main>
+
+    <script>
+        // --- 1. Cost Chart Initialization ---
+        const initCostChart = () => {
+            const ctx = document.getElementById('costChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Виз ($60)', 'Апостиль (84k)', 'Шинжилгээ (15k)', 'Бусад (Нотариаг)'],
+                    datasets: [{
+                        data: [210000, 84000, 15000, 150000],
+                        backgroundColor: [
+                            '#ea580c', // orange-600
+                            '#57534e', // stone-600
+                            '#d6d3d1', // stone-300
+                            '#f5f5f4'  // stone-100 (visible border)
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                font: { size: 10 },
+                                usePointStyle: true,
+                                boxWidth: 8
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let value = context.raw;
+                                    return value.toLocaleString() + '₮';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // --- 2. Financial Calculator Logic ---
+        const initFinanceCalc = () => {
+            const incomeInput = document.getElementById('incomeInput');
+            const savingsInput = document.getElementById('savingsInput');
+            const incomeDisplay = document.getElementById('incomeDisplay');
+            const savingsDisplay = document.getElementById('savingsDisplay');
+            const resultBox = document.getElementById('resultBox');
+            const resultTitle = document.getElementById('resultTitle');
+            const resultDesc = document.getElementById('resultDesc');
+            
+            const ctx = document.getElementById('financeChart').getContext('2d');
+            
+            // Requirements
+            const reqIncome = 2500000;
+            const reqSavings = 16000000;
+
+            const financeChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Сарын Орлого (MNT)', 'Хадгаламж (KRW)'],
+                    datasets: [
+                        {
+                            label: 'Таны үзүүлэлт',
+                            data: [1500000, 10000000], // initial values
+                            backgroundColor: '#ea580c',
+                            borderRadius: 5,
+                            order: 1
+                        },
+                        {
+                            label: 'Шаардлага',
+                            data: [reqIncome, reqSavings],
+                            type: 'line',
+                            borderColor: '#44403c', // stone-700
+                            borderWidth: 2,
+                            pointStyle: 'rectRot',
+                            pointRadius: 6,
+                            order: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            grid: { display: false }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.raw.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            function updateCalc() {
+                const inc = parseInt(incomeInput.value);
+                const sav = parseInt(savingsInput.value);
+
+                // Update UI Numbers
+                incomeDisplay.innerText = inc.toLocaleString() + '₮';
+                savingsDisplay.innerText = sav.toLocaleString() + '₩';
+
+                // Update Chart Data
+                financeChart.data.datasets[0].data = [inc, sav];
+                
+                // Color Logic for Chart bars
+                const incColor = inc >= reqIncome ? '#22c55e' : '#ea580c'; // green or orange
+                const savColor = sav >= reqSavings ? '#22c55e' : '#ea580c';
+                financeChart.data.datasets[0].backgroundColor = [incColor, savColor];
+                
+                financeChart.update();
+
+                // Validation Logic
+                if (inc >= reqIncome && sav >= reqSavings) {
+                    resultBox.className = "p-4 rounded-lg bg-green-100 border border-green-200 text-center transition-colors duration-300";
+                    resultTitle.innerText = "Шаардлага Ханаж Байна!";
+                    resultTitle.className = "font-bold text-green-800";
+                    resultDesc.innerText = "Таны санхүүгийн үзүүлэлтүүд ЭСЯ-ны шаардлагад нийцэж байна.";
+                    resultDesc.className = "text-xs text-green-700 mt-1";
+                    document.querySelector('#resultBox span').innerText = "✅";
+                } else {
+                    resultBox.className = "p-4 rounded-lg bg-red-100 border border-red-200 text-center transition-colors duration-300";
+                    resultTitle.innerText = "Анхаар!";
+                    resultTitle.className = "font-bold text-red-800";
+                    let issues = [];
+                    if(inc < reqIncome) issues.push("Орлого дутуу");
+                    if(sav < reqSavings) issues.push("Хадгаламж дутуу");
+                    
+                    resultDesc.innerText = issues.join(" болон ") + " байна. Нэмэлт эх үүсвэр шаардлагатай.";
+                    resultDesc.className = "text-xs text-red-700 mt-1";
+                    document.querySelector('#resultBox span').innerText = "⚠️";
+                }
+            }
+
+            // Event Listeners
+            incomeInput.addEventListener('input', updateCalc);
+            savingsInput.addEventListener('input', updateCalc);
+
+            // Initial Run
+            updateCalc();
+        };
+
+        // --- Initialize All ---
+        document.addEventListener('DOMContentLoaded', () => {
+            initCostChart();
+            initFinanceCalc();
+        });
+
+    </script>
+</body>
+</html>
